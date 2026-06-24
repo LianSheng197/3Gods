@@ -7,7 +7,7 @@ Ref: [【討論】拯救地球 （程式設計板）](https://forum.gamer.com.tw
 ## 參考位置
 
 - `parseGodTypes()`   
-  (`main.cpp:464`)   
+  (`main.cpp:477`)   
   ```cpp
     /// 解析三位神的身份
     /// \param gods 要被解析的三位神
