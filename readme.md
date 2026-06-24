@@ -6,7 +6,7 @@ Ref: [【討論】拯救地球 （程式設計板）](https://forum.gamer.com.tw
 
 ## 參考位置
 
-- `parseGodTypes()` 程式片段：
+- `parseGodTypes()`   
   (`main.cpp:464`)   
   ```cpp
     /// 解析三位神的身份
@@ -76,11 +76,11 @@ Ref: [【討論】拯救地球 （程式設計板）](https://forum.gamer.com.tw
     }
   ```
 
-- 心智圖 / 設計邏輯：
+- 心智圖 / 設計邏輯：  
   (`docs/三神問題萬用解設計邏輯.drawio.xml`)  
   -> 用 draw.io / diagrams.net 開啟。
 
-- 完整真值表：
+- 完整真值表：  
   (`docs/truth-tables.html`)
 
 ## 說明
