@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三神問題真值表</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      color: #ddd;
+      background: #111;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    h1,
+    h2 {
+      margin: 0 0 10px;
+      font-weight: 600;
+    }
+
+    p,
+    li {
+      line-height: 1.6;
+    }
+
+    .panel {
+      background: #222;
+      border: 1px solid #444;
+      border-radius: 6px;
+    }
+
+    .panel {
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #333;
+      font-size: 13px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: #333;
+      border: 1px solid #555;
+      font-size: 13px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #222;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    input {
+      min-width: 260px;
+      padding: 8px 10px;
+      border: 1px solid #555;
+      border-radius: 4px;
+      font: inherit;
+      color: #ddd;
+      background: #111;
+    }
+
+    .count {
+      color: #999;
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid #444;
+      border-radius: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1120px;
+      background: #222;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #444;
+      padding: 12px 10px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #333;
+      z-index: 1;
+    }
+
+    tbody tr:hover {
+      background: #222;
+    }
+
+    .cell-ozo {
+      background: #353;
+    }
+
+    .cell-ulu {
+      background: #533;
+    }
+
+    .cell-random {
+      background: #553;
+    }
+
+    .question {
+      min-width: 320px;
+    }
+
+    code {
+      background: #333;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <h1>三神問題所有可能真值表</h1>
+      <p>
+        依照目前 <code>main.cpp</code> 的模型整理。每一列是一個合法問題，每一欄是一種 A/B/C 身份排列。
+        若回答者是變化之神，該格會顯示 <code>ozo / ulu</code>。
+      </p>
+      <div class="chips">
+        <div class="chip">合法問題數：54</div>
+        <div class="chip">身份排列數：6</div>
+        <div class="chip">問題格式：我認為 X 是 Y，你會回答 Z 嗎？</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>判定規則</h2>
+      <ul>
+        <li>若回答者不是變化之神，判定只看被打探對象的身份是否猜中。</li>
+        <li>猜中就回你預測的回答，猜錯就回相反回答。</li>
+        <li>若回答者是變化之神，則 <code>ozo</code> 與 <code>ulu</code> 都可能。</li>
+      </ul>
+      <div class="legend">
+        <span><i class="swatch" style="background: #353"></i> ozo</span>
+        <span><i class="swatch" style="background: #533"></i> ulu</span>
+        <span><i class="swatch" style="background: #553"></i> ozo / ulu</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="搜尋問誰、打探誰、身份或回答，例如 A / 變化之神 / ulu">
+        <div class="count" id="count"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>回答者</th>
+              <th>打探對象</th>
+              <th>猜測身份</th>
+              <th>預測回答</th>
+              <th class="question">問題內容</th>
+              <th id="state-0"></th>
+              <th id="state-1"></th>
+              <th id="state-2"></th>
+              <th id="state-3"></th>
+              <th id="state-4"></th>
+              <th id="state-5"></th>
+            </tr>
+          </thead>
+          <tbody id="truth-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GODS = [
+      { key: "T", label: "真實之神" },
+      { key: "L", label: "謊言之神" },
+      { key: "R", label: "變化之神" }
+    ];
+
+    const ANSWERS = ["ozo", "ulu"];
+    const GOD_NAMES = ["A", "B", "C"];
+
+    const STATES = [
+      ["T", "L", "R"],
+      ["T", "R", "L"],
+      ["L", "T", "R"],
+      ["L", "R", "T"],
+      ["R", "T", "L"],
+      ["R", "L", "T"]
+    ];
+
+    const godLabelByKey = Object.fromEntries(GODS.map((god) => [god.key, god.label]));
+
+    function opposite(answer) {
+      return answer === "ozo" ? "ulu" : "ozo";
+    }
+
+    function describeState(state) {
+      return state.map((godKey, index) => `${GOD_NAMES[index]}=${godLabelByKey[godKey]}`).join(" / ");
+    }
+
+    function buildQuestionText(asker, target, guessKey, predictedAnswer) {
+      return `詢問 ${GOD_NAMES[asker]}：「我認為 ${GOD_NAMES[target]} 是 ${godLabelByKey[guessKey]}，你會回答 ${predictedAnswer} 嗎？」`;
+    }
+
+    function getCellAnswer(state, asker, target, guessKey, predictedAnswer) {
+      if (state[asker] === "R") {
+        return "ozo / ulu";
+      }
+
+      const guessCorrect = state[target] === guessKey;
+      return guessCorrect ? predictedAnswer : opposite(predictedAnswer);
+    }
+
+    function getCellClass(value) {
+      if (value === "ozo") return "cell-ozo";
+      if (value === "ulu") return "cell-ulu";
+      return "cell-random";
+    }
+
+    function buildRows() {
+      const rows = [];
+      let id = 1;
+
+      for (let asker = 0; asker < 3; asker += 1) {
+        for (let target = 0; target < 3; target += 1) {
+          for (const guess of GODS) {
+            for (const predictedAnswer of ANSWERS) {
+              rows.push({
+                id,
+                asker,
+                target,
+                guessKey: guess.key,
+                guessLabel: guess.label,
+                predictedAnswer,
+                question: buildQuestionText(asker, target, guess.key, predictedAnswer),
+                results: STATES.map((state) =>
+                  getCellAnswer(state, asker, target, guess.key, predictedAnswer)
+                )
+              });
+              id += 1;
+            }
+          }
+        }
+      }
+
+      return rows;
+    }
+
+    const rows = buildRows();
+    const tbody = document.getElementById("truth-table-body");
+    const searchInput = document.getElementById("search");
+    const count = document.getElementById("count");
+
+    STATES.forEach((state, index) => {
+      document.getElementById(`state-${index}`).textContent = describeState(state);
+    });
+
+    function compactText(text) {
+      return String(text).replace(/\s+/g, "").toLowerCase();
+    }
+
+    function renderTable(keyword = "") {
+      const normalized = keyword.trim().toLowerCase();
+      const compactKeyword = compactText(keyword);
+      const filteredRows = rows.filter((row) => {
+        if (!normalized) return true;
+
+        const haystack = [
+          row.id,
+          GOD_NAMES[row.asker],
+          GOD_NAMES[row.target],
+          row.guessLabel,
+          row.predictedAnswer,
+          row.question,
+          ...row.results
+        ].join(" ").toLowerCase();
+        const compactHaystack = compactText(haystack);
+
+        return haystack.includes(normalized) ||
+               compactHaystack.includes(compactKeyword);
+      });
+
+      tbody.innerHTML = filteredRows.map((row) => `
+        <tr>
+          <td>${row.id}</td>
+          <td>${GOD_NAMES[row.asker]}</td>
+          <td>${GOD_NAMES[row.target]}</td>
+          <td>${row.guessLabel}</td>
+          <td>${row.predictedAnswer}</td>
+          <td class="question">${row.question}</td>
+          ${row.results.map((value) => `<td class="${getCellClass(value)}">${value}</td>`).join("")}
+        </tr>
+      `).join("");
+
+      count.textContent = `目前顯示 ${filteredRows.length} / ${rows.length} 個合法問題`;
+    }
+
+    searchInput.addEventListener("input", (event) => {
+      renderTable(event.target.value);
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>
